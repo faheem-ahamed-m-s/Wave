@@ -1,6 +1,11 @@
-const C='wave-v22',F=['./','index.html','manifest.json','icon-192.png','icon-512.png','icon-maskable-512.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
+const C='wave-v23',F=['./','index.html','manifest.json','icon-192.png','icon-512.png','icon-maskable-512.png'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.allSettled(F.map(u=>c.add(u)))));self.skipWaiting()});
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ const ks=await caches.keys(),updating=ks.some(k=>k!==C);
+ await Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)));
+ await clients.claim();
+ if(updating){const cs=await clients.matchAll({type:'window'});cs.forEach(c=>{try{c.navigate(c.url)}catch(x){}})}
+})()));
 self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
  e.respondWith((async()=>{

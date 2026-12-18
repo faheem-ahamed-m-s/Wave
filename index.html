@@ -877,7 +877,7 @@ function settingsSheet(){
 }
 function aboutSheet(){
  const al=new Set(tracks.map(t=>t.folder||'Single songs')).size;
- sheet(`<div class="about"><div class="hero"><img class="logo xl" src="${LOGO}" alt="Wave"></div><div class="a">Version 1.6</div><p>Your music, without the noise. No ads, no tracking, no accounts.</p><p>Songs you add are saved inside Wave on this device. Clearing the app's data or uninstalling Wave removes them, so keep your original files.</p><div class="stats"><div><b>${tracks.length}</b><span>songs</span></div><div><b>${al}</b><span>albums</span></div><div><b>${tracks.filter(t=>t.fav).length}</b><span>favorites</span></div></div><p class="tip">Tips: swipe down to close the player, use the back button to close menus, and press the left arrow twice for the previous song.</p></div>`);
+ sheet(`<div class="about"><div class="hero"><img class="logo xl" src="${LOGO}" alt="Wave"></div><div class="a">Version 1.7</div><p>Your music, without the noise. No ads, no tracking, no accounts.</p><p>Songs you add are saved inside Wave on this device. Clearing the app's data or uninstalling Wave removes them, so keep your original files.</p><div class="stats"><div><b>${tracks.length}</b><span>songs</span></div><div><b>${al}</b><span>albums</span></div><div><b>${tracks.filter(t=>t.fav).length}</b><span>favorites</span></div></div><p class="tip">Tips: swipe down to close the player, use the back button to close menus, and press the left arrow twice for the previous song.</p></div>`);
  $('#sheet').onclick=null;
 }
 (()=>{
@@ -916,8 +916,15 @@ addEventListener('keyup',e=>{if(e.key===' '&&e.target.tagName!=='INPUT'&&e.targe
  db=await openDB();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  if(db){tracks=(await rq(store('tracks').getAll()))||[];pls=(await rq(store('meta').get('pls')))||{};albumOrder=(await rq(store('meta').get('ao')))||[]}
  restoreSes();
- updateUI();render();
+ updateUI();render();setTimeout(whatsNew,700);
 })();
+const VER='1.7';
+function whatsNew(){
+ let prev=null;try{prev=localStorage.getItem('wave-ver');if(prev===VER)return;localStorage.setItem('wave-ver',VER)}catch(e){return}
+ if(!prev&&!tracks.length)return;
+ sheet(`<h2>Updated to Version ${VER}</h2><div class="a" style="line-height:1.7;margin-bottom:6px"><b>New</b><br>Scan your phone for music and preview songs before adding<br>Sleep timer with a countdown and a gentle fade-out<br>Join a shared music library from Google Drive<br>Gapless playback between songs<br><br><b>Fixed</b><br>No sound after reopening the app<br>Queue order and song repeats<br>Updates not showing up</div><button class="add" id="gotit" style="display:block;width:100%;padding:14px;margin-top:10px">Got it</button>`);
+ $('#sheet').onclick=e=>{if(e.target.id==='gotit')closeSheet()};
+}
 function restoreSes(){
  try{const s=JSON.parse(localStorage.getItem('wave-ses')||'null');if(!s)return;
   const t=tracks.find(x=>x.id===s.id);if(!t||!t.blob)return;
