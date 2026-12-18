@@ -1,4 +1,4 @@
-const C='wave-v23',F=['./','index.html','manifest.json','icon-192.png','icon-512.png','icon-maskable-512.png'];
+const C='wave-v24',F=['./','index.html','manifest.json','icon-192.png','icon-512.png','icon-maskable-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.allSettled(F.map(u=>c.add(u)))));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  const ks=await caches.keys(),updating=ks.some(k=>k!==C);
