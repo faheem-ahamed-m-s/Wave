@@ -965,7 +965,7 @@ if(!FS[fsName])fsName='Medium';
 let themeM='auto';try{themeM=localStorage.getItem('wave-theme')||'auto'}catch(e){}
 function setTheme(m,anim){
  const go=()=>{if(m==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=m;try{localStorage.setItem('wave-theme',m)}catch(e){}const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()};
- if(anim&&document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.startViewTransition(go);else go();
+ if(anim&&document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const vt=document.startViewTransition(go);['ready','finished','updateCallbackDone'].forEach(k=>vt[k]&&vt[k].catch(()=>{}))}else go();
 }
 const setFs=()=>{document.documentElement.style.setProperty('--fs',FS[fsName]);try{localStorage.setItem('wave-fs',fsName)}catch(e){}};
 setFs();setTheme(themeM,false);document.documentElement.classList.toggle('noaura',!auraOn);
